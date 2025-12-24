@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dolcera | Checkout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li>
+        <a href="cart.html">
+          Cart <span id="badge" class="cart-badge">0</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<section>
+  <h2 style="text-align:center;font-family:'Pacifico',cursive;font-size:2.5em;">
+    Checkout
+  </h2>
+
+  <p style="text-align:center;max-width:600px;margin:1em auto;">
+    Please fill in your details below to place your order.  
+    We’ll prepare your desserts with care 💕
+  </p>
+
+  <form id="checkout-form" style="max-width:500px;margin:2em auto;display:flex;flex-direction:column;gap:1em;">
+    
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="text" name="phone" placeholder="Phone Number" required>
+    <input type="text" name="address" placeholder="Delivery Address" required>
+
+    <!-- Hidden cart data -->
+    <input type="hidden" name="order_details" id="order_details">
+    <input type="hidden" name="order_total" id="order_total">
+
+    <button class="btn" type="submit">Place Order</button>
+  </form>
+</section>
+
+<footer>
+  <p><strong>Because everyone deserves dessert.</strong></p>
+  <div class="socials">
+    <!-- replace links with your real accounts -->
+    <a href="https://www.instagram.com/dolcera.bakery.101/" target="_blank">
+      <i class="fab fa-instagram"></i>
+    </a>
+    <a href="https://www.tiktok.com/@dolcra.delight" target="_blank">
+      <i class="fab fa-tiktok"></i>
+    </a>
+  </div>
+</footer>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="script.js"></script>
+
+<script>
+  emailjs.init("IWSGmjDh9RWMvFQ9Z");
+
+  const form = document.getElementById("checkout-form");
+
+  function prepareOrderDetails() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let details = "";
+    let total = 0;
+
+    cart.forEach(item => {
+      details += `${item.name} x${item.qty} - $${item.price * item.qty}\n`;
+      total += item.price * item.qty;
+    });
+
+    document.getElementById("order_details").value = details;
+    document.getElementById("order_total").value = "$" + total;
+  }
+
+  prepareOrderDetails();
+  updateBadge();
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    emailjs.sendForm(
+      "service_x9zlshl",
+      "template_qo22kqc",
+      this
+    ).then(() => {
+      localStorage.removeItem("cart");
+      alert("Order placed successfully! 🎉");
+      window.location.href = "index.html";
+    });
+  });
+</script>
+<div class="modal" id="successModal">
+  <div class="modal-content">
+    <h2>Order Confirmed 🎉</h2>
+    <p>Your order has been placed successfully.</p>
+    <button class="btn" onclick="goToConfirmation()">View Order</button>
+  </div>
+</div>
+
+</body>
+</html>
